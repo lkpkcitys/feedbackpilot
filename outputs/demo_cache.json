@@ -1,0 +1,172 @@
+{
+  "generated_at": "2026-12-22T09:23:11+00:00",
+  "model": "deepseek-flash",
+  "prompt_version": "v2_structured",
+  "note": "全部为真实调用 DeepSeek v2_structured 的结果缓存（合成工单输入），用于无 API key 的公网演示模式；不是编造结果。",
+  "examples": [
+    {
+      "ticket_id": "T496",
+      "text": "物流很快，保温杯昨天下单今天就到了，谢谢。",
+      "channel": "工单",
+      "gold": {
+        "intent": "物流配送",
+        "sentiment": "满意",
+        "urgency": "低",
+        "needs_human": "否"
+      },
+      "result": {
+        "intent": "物流配送",
+        "sentiment": "满意",
+        "urgency": "低",
+        "summary": "表扬物流配送很快",
+        "suggested_reply": "感谢您的认可！很高兴保温杯及时送达，祝您使用愉快，欢迎再次光临。",
+        "reason": "用户明确表扬物流速度，情绪满意，无紧急或转人工触发。",
+        "needs_human": "否"
+      },
+      "model": "deepseek-flash",
+      "prompt_version": "v2_structured",
+      "source": "eval_v2.csv（真实 API 评测缓存）",
+      "latency_s": 0.834,
+      "prompt_tokens": 1821,
+      "completion_tokens": 89,
+      "warnings": []
+    },
+    {
+      "ticket_id": "T394",
+      "text": "第一次买儿童水杯，有什么推荐的吗？对了，支付的时候能用花呗吗？",
+      "channel": "商品评价",
+      "gold": {
+        "intent": "售前咨询",
+        "sentiment": "中性",
+        "urgency": "低",
+        "needs_human": "否"
+      },
+      "result": {
+        "intent": "售前咨询",
+        "sentiment": "中性",
+        "urgency": "低",
+        "summary": "咨询儿童水杯推荐及花呗支付",
+        "suggested_reply": "您好，儿童水杯可按材质和容量挑选，推荐食品级材质款；支付支持花呗，下单时选择即可。",
+        "reason": "购买前咨询推荐，顺带问支付方式，主诉求为售前咨询。",
+        "needs_human": "否"
+      },
+      "model": "deepseek-flash",
+      "prompt_version": "v2_structured",
+      "source": "eval_v2.csv（真实 API 评测缓存）",
+      "latency_s": 0.845,
+      "prompt_tokens": 1827,
+      "completion_tokens": 104,
+      "warnings": []
+    },
+    {
+      "ticket_id": "T306",
+      "text": "在吗？物流写着本人签收，可我人在家根本没见到数据线。麻烦转人工客服，不要机器人回复，到底能不能解决？",
+      "channel": "商品评价",
+      "gold": {
+        "intent": "物流配送",
+        "sentiment": "不满",
+        "urgency": "高",
+        "needs_human": "是"
+      },
+      "result": {
+        "intent": "物流配送",
+        "sentiment": "不满",
+        "urgency": "中",
+        "summary": "物流显示签收但未收到货",
+        "suggested_reply": "非常抱歉！已为您转接人工专员核实签收情况并跟进处理，请保持电话畅通。",
+        "reason": "物流虚假签收且用户明确要求转人工，需人工核实。",
+        "needs_human": "是"
+      },
+      "model": "deepseek-flash",
+      "prompt_version": "v2_structured",
+      "source": "eval_v2.csv（真实 API 评测缓存）",
+      "latency_s": 0.749,
+      "prompt_tokens": 1838,
+      "completion_tokens": 94,
+      "warnings": []
+    }
+  ],
+  "by_text": {
+    "物流很快，保温杯昨天下单今天就到了，谢谢。": {
+      "ticket_id": "T496",
+      "text": "物流很快，保温杯昨天下单今天就到了，谢谢。",
+      "channel": "工单",
+      "gold": {
+        "intent": "物流配送",
+        "sentiment": "满意",
+        "urgency": "低",
+        "needs_human": "否"
+      },
+      "result": {
+        "intent": "物流配送",
+        "sentiment": "满意",
+        "urgency": "低",
+        "summary": "表扬物流配送很快",
+        "suggested_reply": "感谢您的认可！很高兴保温杯及时送达，祝您使用愉快，欢迎再次光临。",
+        "reason": "用户明确表扬物流速度，情绪满意，无紧急或转人工触发。",
+        "needs_human": "否"
+      },
+      "model": "deepseek-flash",
+      "prompt_version": "v2_structured",
+      "source": "eval_v2.csv（真实 API 评测缓存）",
+      "latency_s": 0.834,
+      "prompt_tokens": 1821,
+      "completion_tokens": 89,
+      "warnings": []
+    },
+    "第一次买儿童水杯，有什么推荐的吗？对了，支付的时候能用花呗吗？": {
+      "ticket_id": "T394",
+      "text": "第一次买儿童水杯，有什么推荐的吗？对了，支付的时候能用花呗吗？",
+      "channel": "商品评价",
+      "gold": {
+        "intent": "售前咨询",
+        "sentiment": "中性",
+        "urgency": "低",
+        "needs_human": "否"
+      },
+      "result": {
+        "intent": "售前咨询",
+        "sentiment": "中性",
+        "urgency": "低",
+        "summary": "咨询儿童水杯推荐及花呗支付",
+        "suggested_reply": "您好，儿童水杯可按材质和容量挑选，推荐食品级材质款；支付支持花呗，下单时选择即可。",
+        "reason": "购买前咨询推荐，顺带问支付方式，主诉求为售前咨询。",
+        "needs_human": "否"
+      },
+      "model": "deepseek-flash",
+      "prompt_version": "v2_structured",
+      "source": "eval_v2.csv（真实 API 评测缓存）",
+      "latency_s": 0.845,
+      "prompt_tokens": 1827,
+      "completion_tokens": 104,
+      "warnings": []
+    },
+    "在吗？物流写着本人签收，可我人在家根本没见到数据线。麻烦转人工客服，不要机器人回复，到底能不能解决？": {
+      "ticket_id": "T306",
+      "text": "在吗？物流写着本人签收，可我人在家根本没见到数据线。麻烦转人工客服，不要机器人回复，到底能不能解决？",
+      "channel": "商品评价",
+      "gold": {
+        "intent": "物流配送",
+        "sentiment": "不满",
+        "urgency": "高",
+        "needs_human": "是"
+      },
+      "result": {
+        "intent": "物流配送",
+        "sentiment": "不满",
+        "urgency": "中",
+        "summary": "物流显示签收但未收到货",
+        "suggested_reply": "非常抱歉！已为您转接人工专员核实签收情况并跟进处理，请保持电话畅通。",
+        "reason": "物流虚假签收且用户明确要求转人工，需人工核实。",
+        "needs_human": "是"
+      },
+      "model": "deepseek-flash",
+      "prompt_version": "v2_structured",
+      "source": "eval_v2.csv（真实 API 评测缓存）",
+      "latency_s": 0.749,
+      "prompt_tokens": 1838,
+      "completion_tokens": 94,
+      "warnings": []
+    }
+  }
+}

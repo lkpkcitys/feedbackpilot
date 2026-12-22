@@ -1,0 +1,150 @@
+{
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com",
+  "n_calls": 5,
+  "n_success": 5,
+  "total_prompt_tokens": 7621,
+  "total_completion_tokens": 483,
+  "calls": [
+    {
+      "ticket_id": "T002",
+      "version": "v2_structured",
+      "gold": {
+        "intent": "发票报销",
+        "sentiment": "中性",
+        "urgency": "高",
+        "needs_human": "是"
+      },
+      "text": "发票今天下班前必须交，麻烦尽快开一下！谢谢。",
+      "parsed": {
+        "intent": "发票报销",
+        "sentiment": "中性",
+        "urgency": "高",
+        "summary": "发票今天下班前急需开具",
+        "suggested_reply": "您好，已收到您的加急开票需求，已转交人工专员优先为您处理，请留意开票进度通知。",
+        "reason": "发票当天必须交付，时间紧迫，按规则高紧急转人工。",
+        "needs_human": "是"
+      },
+      "error_type": null,
+      "error": null,
+      "latency_s": 1.299,
+      "prompt_tokens": 1822,
+      "completion_tokens": 97,
+      "total_tokens": 1919,
+      "attempts": 1,
+      "warnings": []
+    },
+    {
+      "ticket_id": "T074",
+      "version": "v2_structured",
+      "gold": {
+        "intent": "物流配送",
+        "sentiment": "满意",
+        "urgency": "低",
+        "needs_human": "否"
+      },
+      "text": "快递小哥送货上门还帮忙搬，台灯完好无损，好评。",
+      "parsed": {
+        "intent": "其他",
+        "sentiment": "满意",
+        "urgency": "低",
+        "summary": "表扬快递员送货并帮忙搬运",
+        "suggested_reply": "感谢您的认可！我们会把您的表扬转达给快递小哥，祝您使用愉快。",
+        "reason": "用户明确表扬，无问题诉求，属其他类。",
+        "needs_human": "否"
+      },
+      "error_type": null,
+      "error": null,
+      "latency_s": 1.069,
+      "prompt_tokens": 1823,
+      "completion_tokens": 86,
+      "total_tokens": 1909,
+      "attempts": 1,
+      "warnings": []
+    },
+    {
+      "ticket_id": "T189",
+      "version": "v2_structured",
+      "gold": {
+        "intent": "物流配送",
+        "sentiment": "愤怒",
+        "urgency": "高",
+        "needs_human": "是"
+      },
+      "text": "急！物流写着本人签收，可我人在家根本没见到猫粮。再这样我就去平台投诉曝光了，到底能不能解决？对了，支付的时候能用花呗吗？",
+      "parsed": {
+        "intent": "物流配送",
+        "sentiment": "愤怒",
+        "urgency": "高",
+        "summary": "猫粮显示签收但未收到",
+        "suggested_reply": "非常抱歉！已为您升级人工专员核实签收情况并跟进处理，请保持电话畅通。花呗支付问题专员也会一并解答。",
+        "reason": "主诉求为虚假签收，情绪愤怒并威胁投诉曝光，触发转人工。",
+        "needs_human": "是"
+      },
+      "error_type": null,
+      "error": null,
+      "latency_s": 1.255,
+      "prompt_tokens": 1846,
+      "completion_tokens": 105,
+      "total_tokens": 1951,
+      "attempts": 1,
+      "warnings": []
+    },
+    {
+      "ticket_id": "T323",
+      "version": "v2_structured",
+      "gold": {
+        "intent": "商品质量",
+        "sentiment": "不满",
+        "urgency": "高",
+        "needs_human": "是"
+      },
+      "text": "收到的电动牙刷有明显划痕，包装都是破的，这也能发货。已经第三次联系了还是没人处理！",
+      "parsed": {
+        "intent": "商品质量",
+        "sentiment": "愤怒",
+        "urgency": "高",
+        "summary": "电动牙刷有划痕且三次未处理",
+        "suggested_reply": "非常抱歉让您反复沟通！已为您升级人工专员优先核实商品问题并跟进处理，请保持电话畅通。",
+        "reason": "商品质量投诉且第三次联系未解决，情绪愤怒，触发转人工。",
+        "needs_human": "是"
+      },
+      "error_type": null,
+      "error": null,
+      "latency_s": 0.894,
+      "prompt_tokens": 1832,
+      "completion_tokens": 99,
+      "total_tokens": 1931,
+      "attempts": 1,
+      "warnings": []
+    },
+    {
+      "ticket_id": "T002",
+      "version": "v1_basic",
+      "gold": {
+        "intent": "发票报销",
+        "sentiment": "中性",
+        "urgency": "高",
+        "needs_human": "是"
+      },
+      "text": "发票今天下班前必须交，麻烦尽快开一下！谢谢。",
+      "parsed": {
+        "intent": "发票报销",
+        "sentiment": "中性",
+        "urgency": "高",
+        "summary": "客户催开发票，今日下班前必须交",
+        "suggested_reply": "您好，已收到您的催办，我们马上加急处理开票，并会尽快将发票发送给您，请留意查收。",
+        "reason": "涉及发票开具且客户有明确时限要求，属高紧急，需人工加急跟进处理。",
+        "needs_human": "是"
+      },
+      "error_type": null,
+      "error": null,
+      "latency_s": 0.875,
+      "prompt_tokens": 298,
+      "completion_tokens": 96,
+      "total_tokens": 394,
+      "attempts": 1,
+      "warnings": []
+    }
+  ]
+}

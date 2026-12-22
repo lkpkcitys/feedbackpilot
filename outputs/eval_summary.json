@@ -1,0 +1,822 @@
+{
+  "generated_at": "2026-12-22T09:22:44+00:00",
+  "dataset": {
+    "file": "data/tickets.csv",
+    "split": "test",
+    "n": 100,
+    "total": 500,
+    "seed": 42,
+    "note": "全部为合成数据；gold 标签是模板 + 规则生成的标签，不是真人标注。"
+  },
+  "model": {
+    "name": "deepseek-flash",
+    "base_url": "https://api.deepseek.com",
+    "temperature": 0,
+    "thinking": "disabled",
+    "response_format": "json_object",
+    "max_output_tokens": 900
+  },
+  "prompt_versions": {
+    "baseline": {
+      "display": "baseline（关键词/正则规则）",
+      "short": "规则基线",
+      "description": "不使用大模型的规则基线：关键词打分判 intent/sentiment/urgency，关键词 + 紧急度判 needs_human，模板生成摘要和回复。"
+    },
+    "v1_basic": {
+      "display": "v1_basic（zero-shot Prompt）",
+      "short": "v1 zero-shot",
+      "description": "简单 zero-shot：只给标签列表和 JSON 输出要求，不提供标签定义、优先级、示例和转人工细则。"
+    },
+    "v2_structured": {
+      "display": "v2_structured（结构化 Prompt + few-shot）",
+      "short": "v2 结构化",
+      "description": "结构化 Prompt：8 类标签定义 + 判定优先级 + 5 个 few-shot 示例 + 高风险转人工规则 + 长度与 JSON 约束。"
+    }
+  },
+  "pricing": {
+    "source_url": "https://api-docs.deepseek.com/quick_start/pricing",
+    "source_date": "2026-12-22",
+    "input_usd_per_1m_tokens": 0.3,
+    "output_usd_per_1m_tokens": 1.2,
+    "usd_to_cny_rate": 7.2,
+    "note": "按 DeepSeek 官方定价页高峰时段、输入缓存未命中价格估算；成本是估算值，不是真实账单。"
+  },
+  "metric_definitions": {
+    "intent_accuracy": "test 集 100 条中 intent 预测正确占比（解析失败按错误计）",
+    "intent_macro_f1": "8 类 intent 的 F1 算术平均（每类同等权重）",
+    "high_urgency_recall": "gold_urgency=高 的工单中被预测为高 的比例",
+    "needs_human_precision": "预测需要人工的工单中 gold 确实需要人工的比例（正类=是）",
+    "needs_human_recall": "gold 需要人工的工单中被预测为需要人工的比例",
+    "json_parse_failure_rate": "模型返回内容无法解析为 JSON 对象（或为空）的比例",
+    "automation_coverage": "预测 needs_human=否（视为可自动处理）的工单占比",
+    "risk_leak_rate": "被预测不需要人工的工单里，gold 实际需要人工的比例（越高越危险）",
+    "risk_leak_share_of_gold_human": "所有 gold 需要人工的工单中，被漏放（预测不需要人工）的比例"
+  },
+  "disclaimer": "合成数据 + 模板规则标签；指标仅用于方法演示与版本对比，不代表真实业务准确率、人力节省或商业效果。",
+  "versions": {
+    "baseline": {
+      "display": "baseline（关键词/正则规则）",
+      "description": "不使用大模型的规则基线：关键词打分判 intent/sentiment/urgency，关键词 + 紧急度判 needs_human，模板生成摘要和回复。",
+      "eval_file": "outputs/eval_baseline.csv",
+      "metrics": {
+        "n": 100,
+        "intent_accuracy": 0.95,
+        "intent_macro_f1": 0.9467,
+        "intent_per_class": {
+          "物流配送": {
+            "precision": 1.0,
+            "recall": 0.9231,
+            "f1": 0.96,
+            "support": 13,
+            "tp": 12,
+            "fp": 0,
+            "fn": 1
+          },
+          "商品质量": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 13,
+            "tp": 13,
+            "fp": 0,
+            "fn": 0
+          },
+          "退换退款": {
+            "precision": 0.8667,
+            "recall": 1.0,
+            "f1": 0.9286,
+            "support": 13,
+            "tp": 13,
+            "fp": 2,
+            "fn": 0
+          },
+          "价格优惠": {
+            "precision": 0.9286,
+            "recall": 1.0,
+            "f1": 0.963,
+            "support": 13,
+            "tp": 13,
+            "fp": 1,
+            "fn": 0
+          },
+          "发票报销": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 12,
+            "tp": 12,
+            "fp": 0,
+            "fn": 0
+          },
+          "支付账号": {
+            "precision": 0.9231,
+            "recall": 1.0,
+            "f1": 0.96,
+            "support": 12,
+            "tp": 12,
+            "fp": 1,
+            "fn": 0
+          },
+          "售前咨询": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 12,
+            "tp": 12,
+            "fp": 0,
+            "fn": 0
+          },
+          "其他": {
+            "precision": 0.8889,
+            "recall": 0.6667,
+            "f1": 0.7619,
+            "support": 12,
+            "tp": 8,
+            "fp": 1,
+            "fn": 4
+          }
+        },
+        "intent_confusion_matrix": {
+          "labels": [
+            "物流配送",
+            "商品质量",
+            "退换退款",
+            "价格优惠",
+            "发票报销",
+            "支付账号",
+            "售前咨询",
+            "其他"
+          ],
+          "matrix": [
+            [
+              12,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              13,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              13,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              13,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              12,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              12,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              1,
+              0,
+              1,
+              0,
+              8
+            ]
+          ]
+        },
+        "sentiment_accuracy": 0.84,
+        "urgency_accuracy": 0.88,
+        "urgency_per_class": {
+          "低": {
+            "precision": 0.8788,
+            "recall": 0.8529,
+            "support": 34
+          },
+          "中": {
+            "precision": 0.9143,
+            "recall": 0.8205,
+            "support": 39
+          },
+          "高": {
+            "precision": 0.8438,
+            "recall": 1.0,
+            "support": 27
+          }
+        },
+        "needs_human_precision": 0.9487,
+        "needs_human_recall": 1.0,
+        "needs_human_f1": 0.9737,
+        "needs_human_confusion": {
+          "tp": 37,
+          "fp": 2,
+          "fn": 0,
+          "tn": 61
+        },
+        "high_urgency_recall": 1.0,
+        "high_urgency_count": 27,
+        "invalid_prediction_count": 0,
+        "json_parse_failure_count": 0,
+        "json_parse_failure_rate": 0.0,
+        "schema_invalid_count": 0,
+        "schema_invalid_rate": 0.0,
+        "api_error_count": 0,
+        "api_error_rate": 0.0,
+        "avg_latency_s": 0.0,
+        "p95_latency_s": 0.0,
+        "max_latency_s": 0.0,
+        "total_prompt_tokens": 0,
+        "total_completion_tokens": 0,
+        "total_tokens": 0,
+        "avg_prompt_tokens": 0.0,
+        "avg_completion_tokens": 0.0,
+        "avg_total_tokens": 0.0,
+        "cost_usd_total": 0.0,
+        "cost_per_1000_tickets_usd": 0.0,
+        "cost_per_1000_tickets_cny": 0.0,
+        "automation_coverage": 0.61,
+        "auto_handled_count": 61,
+        "risk_leak_count": 0,
+        "risk_leak_rate": 0.0,
+        "risk_leak_share_of_gold_human": 0.0,
+        "gold_needs_human_count": 37,
+        "length_violation_rate": 0.0,
+        "avg_attempts": 1.0
+      }
+    },
+    "v1_basic": {
+      "display": "v1_basic（zero-shot Prompt）",
+      "description": "简单 zero-shot：只给标签列表和 JSON 输出要求，不提供标签定义、优先级、示例和转人工细则。",
+      "eval_file": "outputs/eval_v1.csv",
+      "metrics": {
+        "n": 100,
+        "intent_accuracy": 0.85,
+        "intent_macro_f1": 0.8433,
+        "intent_per_class": {
+          "物流配送": {
+            "precision": 0.5909,
+            "recall": 1.0,
+            "f1": 0.7429,
+            "support": 13,
+            "tp": 13,
+            "fp": 9,
+            "fn": 0
+          },
+          "商品质量": {
+            "precision": 1.0,
+            "recall": 0.9231,
+            "f1": 0.96,
+            "support": 13,
+            "tp": 12,
+            "fp": 0,
+            "fn": 1
+          },
+          "退换退款": {
+            "precision": 0.8,
+            "recall": 0.9231,
+            "f1": 0.8571,
+            "support": 13,
+            "tp": 12,
+            "fp": 3,
+            "fn": 1
+          },
+          "价格优惠": {
+            "precision": 0.9286,
+            "recall": 1.0,
+            "f1": 0.963,
+            "support": 13,
+            "tp": 13,
+            "fp": 1,
+            "fn": 0
+          },
+          "发票报销": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 12,
+            "tp": 12,
+            "fp": 0,
+            "fn": 0
+          },
+          "支付账号": {
+            "precision": 1.0,
+            "recall": 0.9167,
+            "f1": 0.9565,
+            "support": 12,
+            "tp": 11,
+            "fp": 0,
+            "fn": 1
+          },
+          "售前咨询": {
+            "precision": 0.75,
+            "recall": 0.5,
+            "f1": 0.6,
+            "support": 12,
+            "tp": 6,
+            "fp": 2,
+            "fn": 6
+          },
+          "其他": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6667,
+            "support": 12,
+            "tp": 6,
+            "fp": 0,
+            "fn": 6
+          }
+        },
+        "intent_confusion_matrix": {
+          "labels": [
+            "物流配送",
+            "商品质量",
+            "退换退款",
+            "价格优惠",
+            "发票报销",
+            "支付账号",
+            "售前咨询",
+            "其他"
+          ],
+          "matrix": [
+            [
+              13,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              12,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              13,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              12,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              11,
+              1,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0
+            ],
+            [
+              2,
+              0,
+              2,
+              1,
+              0,
+              0,
+              1,
+              6
+            ]
+          ]
+        },
+        "sentiment_accuracy": 0.83,
+        "urgency_accuracy": 0.75,
+        "urgency_per_class": {
+          "低": {
+            "precision": 0.9655,
+            "recall": 0.8235,
+            "support": 34
+          },
+          "中": {
+            "precision": 0.75,
+            "recall": 0.5385,
+            "support": 39
+          },
+          "高": {
+            "precision": 0.6047,
+            "recall": 0.963,
+            "support": 27
+          }
+        },
+        "needs_human_precision": 0.6545,
+        "needs_human_recall": 0.973,
+        "needs_human_f1": 0.7826,
+        "needs_human_confusion": {
+          "tp": 36,
+          "fp": 19,
+          "fn": 1,
+          "tn": 44
+        },
+        "high_urgency_recall": 0.963,
+        "high_urgency_count": 27,
+        "invalid_prediction_count": 0,
+        "json_parse_failure_count": 0,
+        "json_parse_failure_rate": 0.0,
+        "schema_invalid_count": 0,
+        "schema_invalid_rate": 0.0,
+        "api_error_count": 0,
+        "api_error_rate": 0.0,
+        "avg_latency_s": 1.04,
+        "p95_latency_s": 1.287,
+        "max_latency_s": 1.418,
+        "total_prompt_tokens": 30202,
+        "total_completion_tokens": 9799,
+        "total_tokens": 40001,
+        "avg_prompt_tokens": 302.0,
+        "avg_completion_tokens": 98.0,
+        "avg_total_tokens": 400.0,
+        "cost_usd_total": 0.020819,
+        "cost_per_1000_tickets_usd": 0.2082,
+        "cost_per_1000_tickets_cny": 1.5,
+        "automation_coverage": 0.45,
+        "auto_handled_count": 45,
+        "risk_leak_count": 1,
+        "risk_leak_rate": 0.0222,
+        "risk_leak_share_of_gold_human": 0.027,
+        "gold_needs_human_count": 37,
+        "length_violation_rate": 0.0,
+        "avg_attempts": 1.0
+      }
+    },
+    "v2_structured": {
+      "display": "v2_structured（结构化 Prompt + few-shot）",
+      "description": "结构化 Prompt：8 类标签定义 + 判定优先级 + 5 个 few-shot 示例 + 高风险转人工规则 + 长度与 JSON 约束。",
+      "eval_file": "outputs/eval_v2.csv",
+      "metrics": {
+        "n": 100,
+        "intent_accuracy": 0.89,
+        "intent_macro_f1": 0.8901,
+        "intent_per_class": {
+          "物流配送": {
+            "precision": 0.8571,
+            "recall": 0.9231,
+            "f1": 0.8889,
+            "support": 13,
+            "tp": 12,
+            "fp": 2,
+            "fn": 1
+          },
+          "商品质量": {
+            "precision": 1.0,
+            "recall": 0.9231,
+            "f1": 0.96,
+            "support": 13,
+            "tp": 12,
+            "fp": 0,
+            "fn": 1
+          },
+          "退换退款": {
+            "precision": 0.8667,
+            "recall": 1.0,
+            "f1": 0.9286,
+            "support": 13,
+            "tp": 13,
+            "fp": 2,
+            "fn": 0
+          },
+          "价格优惠": {
+            "precision": 1.0,
+            "recall": 0.7692,
+            "f1": 0.8696,
+            "support": 13,
+            "tp": 10,
+            "fp": 0,
+            "fn": 3
+          },
+          "发票报销": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 12,
+            "tp": 12,
+            "fp": 0,
+            "fn": 0
+          },
+          "支付账号": {
+            "precision": 1.0,
+            "recall": 0.8333,
+            "f1": 0.9091,
+            "support": 12,
+            "tp": 10,
+            "fp": 0,
+            "fn": 2
+          },
+          "售前咨询": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "support": 12,
+            "tp": 9,
+            "fp": 3,
+            "fn": 3
+          },
+          "其他": {
+            "precision": 0.7333,
+            "recall": 0.9167,
+            "f1": 0.8148,
+            "support": 12,
+            "tp": 11,
+            "fp": 4,
+            "fn": 1
+          }
+        },
+        "intent_confusion_matrix": {
+          "labels": [
+            "物流配送",
+            "商品质量",
+            "退换退款",
+            "价格优惠",
+            "发票报销",
+            "支付账号",
+            "售前咨询",
+            "其他"
+          ],
+          "matrix": [
+            [
+              12,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              12,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              13,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              10,
+              0,
+              0,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              12,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              10,
+              2,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              9,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              11
+            ]
+          ]
+        },
+        "sentiment_accuracy": 0.81,
+        "urgency_accuracy": 0.87,
+        "urgency_per_class": {
+          "低": {
+            "precision": 0.8462,
+            "recall": 0.9706,
+            "support": 34
+          },
+          "中": {
+            "precision": 0.8611,
+            "recall": 0.7949,
+            "support": 39
+          },
+          "高": {
+            "precision": 0.92,
+            "recall": 0.8519,
+            "support": 27
+          }
+        },
+        "needs_human_precision": 0.9444,
+        "needs_human_recall": 0.9189,
+        "needs_human_f1": 0.9315,
+        "needs_human_confusion": {
+          "tp": 34,
+          "fp": 2,
+          "fn": 3,
+          "tn": 61
+        },
+        "high_urgency_recall": 0.8519,
+        "high_urgency_count": 27,
+        "invalid_prediction_count": 0,
+        "json_parse_failure_count": 0,
+        "json_parse_failure_rate": 0.0,
+        "schema_invalid_count": 0,
+        "schema_invalid_rate": 0.0,
+        "api_error_count": 0,
+        "api_error_rate": 0.0,
+        "avg_latency_s": 0.906,
+        "p95_latency_s": 1.153,
+        "max_latency_s": 1.203,
+        "total_prompt_tokens": 182602,
+        "total_completion_tokens": 9682,
+        "total_tokens": 192284,
+        "avg_prompt_tokens": 1826.0,
+        "avg_completion_tokens": 96.8,
+        "avg_total_tokens": 1922.8,
+        "cost_usd_total": 0.066399,
+        "cost_per_1000_tickets_usd": 0.664,
+        "cost_per_1000_tickets_cny": 4.78,
+        "automation_coverage": 0.64,
+        "auto_handled_count": 64,
+        "risk_leak_count": 3,
+        "risk_leak_rate": 0.0469,
+        "risk_leak_share_of_gold_human": 0.0811,
+        "gold_needs_human_count": 37,
+        "length_violation_rate": 0.0,
+        "avg_attempts": 1.0
+      }
+    }
+  },
+  "comparison_table": [
+    {
+      "version": "baseline",
+      "display": "baseline（关键词/正则规则）",
+      "intent_accuracy": 0.95,
+      "intent_macro_f1": 0.9467,
+      "sentiment_accuracy": 0.84,
+      "urgency_accuracy": 0.88,
+      "high_urgency_recall": 1.0,
+      "needs_human_precision": 0.9487,
+      "needs_human_recall": 1.0,
+      "json_parse_failure_rate": 0.0,
+      "avg_latency_s": 0.0,
+      "p95_latency_s": 0.0,
+      "total_tokens": 0,
+      "avg_total_tokens": 0.0,
+      "cost_per_1000_tickets_usd": 0.0,
+      "automation_coverage": 0.61,
+      "risk_leak_rate": 0.0
+    },
+    {
+      "version": "v1_basic",
+      "display": "v1_basic（zero-shot Prompt）",
+      "intent_accuracy": 0.85,
+      "intent_macro_f1": 0.8433,
+      "sentiment_accuracy": 0.83,
+      "urgency_accuracy": 0.75,
+      "high_urgency_recall": 0.963,
+      "needs_human_precision": 0.6545,
+      "needs_human_recall": 0.973,
+      "json_parse_failure_rate": 0.0,
+      "avg_latency_s": 1.04,
+      "p95_latency_s": 1.287,
+      "total_tokens": 40001,
+      "avg_total_tokens": 400.0,
+      "cost_per_1000_tickets_usd": 0.2082,
+      "automation_coverage": 0.45,
+      "risk_leak_rate": 0.0222
+    },
+    {
+      "version": "v2_structured",
+      "display": "v2_structured（结构化 Prompt + few-shot）",
+      "intent_accuracy": 0.89,
+      "intent_macro_f1": 0.8901,
+      "sentiment_accuracy": 0.81,
+      "urgency_accuracy": 0.87,
+      "high_urgency_recall": 0.8519,
+      "needs_human_precision": 0.9444,
+      "needs_human_recall": 0.9189,
+      "json_parse_failure_rate": 0.0,
+      "avg_latency_s": 0.906,
+      "p95_latency_s": 1.153,
+      "total_tokens": 192284,
+      "avg_total_tokens": 1922.8,
+      "cost_per_1000_tickets_usd": 0.664,
+      "automation_coverage": 0.64,
+      "risk_leak_rate": 0.0469
+    }
+  ]
+}

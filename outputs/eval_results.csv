@@ -1,0 +1,4 @@
+version,display,intent_accuracy,intent_macro_f1,sentiment_accuracy,urgency_accuracy,high_urgency_recall,needs_human_precision,needs_human_recall,json_parse_failure_rate,avg_latency_s,p95_latency_s,total_tokens,avg_total_tokens,cost_per_1000_tickets_usd,automation_coverage,risk_leak_rate
+baseline,baseline（关键词/正则规则）,0.95,0.9467,0.84,0.88,1.0,0.9487,1.0,0.0,0.0,0.0,0,0.0,0.0,0.61,0.0
+v1_basic,v1_basic（zero-shot Prompt）,0.85,0.8433,0.83,0.75,0.963,0.6545,0.973,0.0,1.04,1.287,40001,400.0,0.2082,0.45,0.0222
+v2_structured,v2_structured（结构化 Prompt + few-shot）,0.89,0.8901,0.81,0.87,0.8519,0.9444,0.9189,0.0,0.906,1.153,192284,1922.8,0.664,0.64,0.0469
