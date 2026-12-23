@@ -20,7 +20,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from src import ai_client, config as cfg
+from src import ai_client, budget, config as cfg
 
 # altair 随 streamlit 安装；若缺失则退化为 st.bar_chart / 表格，保证页面不崩
 try:
@@ -184,6 +184,27 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
+def _budget_text(status: dict) -> str:
+    return (
+        f"每日实时调用预算（估算）：已用 ¥{status['spent_cny']:.3f} / ¥{status['budget_cny']:.2f}"
+        f"　｜　剩余 ¥{status['remaining_cny']:.3f}　｜　北京时间 00:00 重置"
+    )
+
+
+def _refresh_budget(slot) -> None:
+    """刷新顶部预算状态；没有实时模式或账本异常时不打断页面。"""
+    if not _live_mode:
+        return
+    try:
+        slot.caption(_budget_text(budget.get_status()))
+    except budget.BudgetLedgerError as exc:
+        slot.warning(str(exc))
+
+
+budget_slot = st.empty()
+_refresh_budget(budget_slot)
+
 tab_single, tab_batch, tab_eval = st.tabs(["🔍 单条分析", "📦 批量工单", "📊 评测看板"])
 def render_result(result: dict, meta: dict, gold: dict | None = None) -> None:
     """渲染一条分析结果：4 个彩色标签卡 + 摘要/理由 + 建议回复 + 元信息。"""
@@ -261,6 +282,7 @@ with tab_single:
         "工单原文（真实工单可能更口语化、有错别字或多诉求）",
         key="ticket_input",
         height=130,
+        max_chars=cfg.MAX_INPUT_CHARS,
         placeholder="例如：买的保温杯用了两天就漏水了，申请退款一直没人处理，麻烦尽快处理！",
     )
     analyse_clicked = st.button("开始分析", type="primary")
@@ -269,10 +291,15 @@ with tab_single:
         clean = (text or "").strip()
         if not clean:
             st.warning("请先输入一条工单，或点击上方的示例按钮。")
+        elif len(clean) > cfg.MAX_INPUT_CHARS:
+            st.warning(f"单条工单最多输入 {cfg.MAX_INPUT_CHARS} 字。")
         elif _live_mode:
             with st.spinner("正在调用 DeepSeek 模型（v2_structured）…"):
-                res = ai_client.call_llm("v2_structured", clean)
-            if res["parsed"] is None:
+                res = budget.call_llm_budgeted("v2_structured", clean)
+            if res.get("budget_blocked"):
+                st.session_state.pop("last_result", None)
+                st.warning(res["error"])
+            elif res["parsed"] is None:
                 st.session_state.pop("last_result", None)
                 st.error(f"实时分析失败（{res['error_type']}）：{res['error']}")
             else:
@@ -313,6 +340,7 @@ with tab_single:
                     "或 Streamlit Cloud 的 App Secrets（公网部署），然后刷新页面。\n\n"
                     "当前演示模式只提供上方 3 条示例工单的预生成结果，不会把其他输入伪装成模型分析。"
                 )
+        _refresh_budget(budget_slot)
 
     last_result = st.session_state.get("last_result")
     if last_result:
@@ -440,9 +468,15 @@ with tab_batch:
                 if st.button("实时分析前 10 条（消耗 token）", key="live_batch_btn"):
                     head10 = filtered.head(10)
                     live_rows = []
+                    budget_blocked = False
+                    budget_message = ""
                     with st.spinner("正在实时分析前 10 条，请稍候…"):
                         for r in head10.itertuples(index=False):
-                            res = ai_client.call_llm("v2_structured", r.text)
+                            res = budget.call_llm_budgeted("v2_structured", r.text)
+                            if res.get("budget_blocked"):
+                                budget_blocked = True
+                                budget_message = res["error"]
+                                break
                             p = res["parsed"] or {}
                             live_rows.append({
                                 "工单ID": r.ticket_id,
@@ -454,8 +488,16 @@ with tab_batch:
                                 "耗时s": res["latency_s"],
                                 "tokens": res["total_tokens"],
                             })
-                    st.success("实时分析完成（结果仅本次展示，不覆盖缓存文件）。")
-                    st.dataframe(pd.DataFrame(live_rows), width='stretch', hide_index=True)
+                    _refresh_budget(budget_slot)
+                    if budget_blocked:
+                        st.warning(
+                            f"本次只实时分析了 {len(live_rows)} / {len(head10)} 条，"
+                            f"剩余事项未调用模型。{budget_message}"
+                        )
+                    else:
+                        st.success("实时分析完成（结果仅本次展示，不覆盖缓存文件）。")
+                    if live_rows:
+                        st.dataframe(pd.DataFrame(live_rows), width='stretch', hide_index=True)
             else:
                 st.caption("提示：配置 DeepSeek API key 后，这里会出现「实时分析前 10 条」按钮（默认仍使用缓存，不额外消耗 token）。")
 # ---------------------------------------------------------------------------
@@ -631,7 +673,6 @@ st.caption(
     "FeedbackPilot 是个人作品集项目：使用合成售后工单演示「输入 → 结构化输出 → 评测 → 运营动作」闭环，"
     "不是真实公司项目，也不代表任何真实客户数据或商业成果。"
 )
-
 
 
 
