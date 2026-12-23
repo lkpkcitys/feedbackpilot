@@ -145,3 +145,29 @@ def test_app_single_analysis_is_blocked_when_daily_budget_is_used(monkeypatch):
     assert "今日实时调用预算已到保护线" in warning_text
     # 预算拦截的结果不应当被当作模型结果显示
     assert "分析结果" not in " ".join(m.value for m in at.markdown)
+
+
+def test_switch_off_bypasses_guard_and_keeps_ledger(monkeypatch):
+    """总开关关闭：即使当天已到额度也直接放行，且不改动已记录账本。"""
+    first = budget.reserve_call()
+    budget.settle_call(first["reserve_cny"], 1_000_000, 0)
+    spent_before = budget.get_status()["spent_cny"]
+    assert spent_before > cfg.DAILY_BUDGET_CNY
+
+    monkeypatch.setattr(cfg, "DAILY_BUDGET_ENABLED", False)
+    assert budget.is_enabled() is False
+    reservation = budget.reserve_call()
+    assert reservation["allowed"] is True and reservation["reserve_cny"] == 0.0
+
+    content = json.dumps(VALID, ensure_ascii=False)
+    fake = FakeClient([make_response(content, prompt_tokens=100, completion_tokens=50)])
+    res = budget.call_llm_budgeted("v2_structured", "开关关闭后直接放行", client=fake)
+    assert res["parsed"] == VALID
+    assert res["budget_blocked"] is False and res["budget_status"] is None
+    assert budget.get_status()["spent_cny"] == pytest.approx(spent_before)
+
+    # 重新打开开关：原来的已用金额还在，所以仍会被拦。
+    monkeypatch.setattr(cfg, "DAILY_BUDGET_ENABLED", True)
+    assert budget.is_enabled() is True
+    blocked = budget.call_llm_budgeted("v2_structured", "重新打开后应被拦", client=fake)
+    assert blocked["budget_blocked"] is True

@@ -8,6 +8,8 @@
 - 估算口径与评测一致：输入按高峰缓存未命中 $0.30/百万、输出 $1.20/百万，
   再乘近似汇率 7.2；是偏保守的估算，不是 DeepSeek 实际账单。
 - 账本在应用重启、重新部署或容器重建后可能丢失（Streamlit Cloud 的文件系统是临时的）。
+- 总开关：cfg.DAILY_BUDGET_ENABLED（True 启用 / False 关闭）。关闭时不预占、
+  不记账、不拦截；账本保留，重新打开当天仍接着已用金额计算。
 """
 from __future__ import annotations
 
@@ -25,6 +27,11 @@ _CN_TZ = timezone(timedelta(hours=8))
 
 class BudgetLedgerError(RuntimeError):
     """预算账本不可读/不可写：为保证不超支，实时调用应当暂停。"""
+
+
+def is_enabled() -> bool:
+    """个人预算护栏总开关。"""
+    return bool(cfg.DAILY_BUDGET_ENABLED)
 
 
 def _today() -> str:
@@ -135,6 +142,8 @@ def reserve_call(reserve_cny: float | None = None) -> dict:
     if amount <= 0:
         raise ValueError("reserve_cny must be positive")
     with _LOCK:
+        if not is_enabled():
+            return {"allowed": True, "reason": "", "reserve_cny": 0.0, "status": None}
         today = _today()
         try:
             state = _read_state(today)
@@ -163,6 +172,8 @@ def settle_call(
 ) -> dict:
     """调用结束后结算：释放预留，并按返回的 usage 计入今日消耗。"""
     with _LOCK:
+        if not is_enabled():
+            return _view(_read_state(_today()))
         state = _read_state(_today())
         state["reserved_cny"] = max(0.0, state["reserved_cny"] - float(reserve_cny))
         if prompt_tokens is not None or completion_tokens is not None:
@@ -194,6 +205,12 @@ def _blocked_result(reason: str, status: dict | None) -> dict:
 
 def call_llm_budgeted(version: str, text: str, client=None, model: str | None = None) -> dict:
     """带每日预算护栏的一层 call_llm 包装；返回结构与 ai_client.call_llm 一致。"""
+    if not is_enabled():
+        result = ai_client.call_llm(version, text, client=client, model=model)
+        result["budget_blocked"] = False
+        result["budget_status"] = None
+        return result
+
     reservation = reserve_call()
     if not reservation["allowed"]:
         return _blocked_result(reservation["reason"], reservation.get("status"))

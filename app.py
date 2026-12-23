@@ -196,6 +196,9 @@ def _refresh_budget(slot) -> None:
     """刷新顶部预算状态；没有实时模式或账本异常时不打断页面。"""
     if not _live_mode:
         return
+    if not budget.is_enabled():
+        slot.caption("每日实时调用预算限制：已关闭")
+        return
     try:
         slot.caption(_budget_text(budget.get_status()))
     except budget.BudgetLedgerError as exc:
@@ -673,7 +676,6 @@ st.caption(
     "FeedbackPilot 是个人作品集项目：使用合成售后工单演示「输入 → 结构化输出 → 评测 → 运营动作」闭环，"
     "不是真实公司项目，也不代表任何真实客户数据或商业成果。"
 )
-
 
 
 
